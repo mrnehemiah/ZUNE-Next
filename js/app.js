@@ -83,7 +83,7 @@ async function syncSession() {
   const { data:{user} } = await supabase.auth.getUser();
   const profileLink = document.querySelector('.header-actions a');
   if (profileLink && user) {
-    profileLink.href = "account.html";
+    profileLink.href = "auth.html";
     const label = profileLink.querySelector("small"); if (label) label.textContent = "Akaunti";
   }
   if (user) {
