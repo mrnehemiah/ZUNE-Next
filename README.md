@@ -1,1 +1,1 @@
-# ZUNE-Next
+# ZUNE Music\n\nA fresh music discovery and listening website. The previous ZUNE Next marketplace interface has been replaced.\n\n## Run\nOpen `index.html` in a browser or enable GitHub Pages from the `main` branch and `/ (root)`.\n\n## Notes\n- Includes responsive music discovery UI and a browser audio preview player.\n- Demo track metadata and audio previews are placeholders; replace them with licensed tracks and real artist/catalog data before public commercial streaming.\n- No marketplace, cart, seller, or Supabase marketplace flows remain in this website.
