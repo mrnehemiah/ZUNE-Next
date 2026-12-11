@@ -1,6 +1,7 @@
 const cartCount = document.getElementById("cartCount");
 let cartItems = Number(localStorage.getItem("zuneCartCount") || 0);
 if (cartCount) cartCount.textContent = String(cartItems);
+    window.dispatchEvent(new Event("zune:cart-updated"));
 
 document.querySelectorAll(".add-cart").forEach((button) => {
   button.addEventListener("click", (event) => {
