@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="sw">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#edf3fb"><title>Ingia au Jisajili | ZUNE Next</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/auth.css">
+</head>
+<body>
+<a class="back-home" href="index.html"><span>←</span> Rudi ZUNE Next</a>
+<main class="auth-shell">
+<header class="auth-heading"><a class="brand" href="index.html"><span class="brand-mark">Z</span> ZUNE<span>NEXT</span></a><p class="eyebrow">KARIBU KWENYE ZUNE NEXT</p><h1>Login <em>&</em> Sign Up</h1><p class="heading-note">Ingia kwenye akaunti yako au fungua akaunti mpya kwa urahisi.</p></header>
+<div class="mobile-switch" role="tablist" aria-label="Chagua fomu"><button class="switch-btn active" data-show="login" type="button">Ingia</button><button class="switch-btn" data-show="signup" type="button">Jisajili</button></div>
+<section class="auth-panels">
+<article class="auth-card login-card" id="loginPanel">
+<div class="card-icon" aria-hidden="true">🔐</div><h2>Karibu tena!</h2><p class="card-note">Ingia kuendelea na safari yako ya ununuzi.</p>
+<form id="loginForm">
+<label for="loginEmail">Barua pepe</label><div class="input-wrap"><span>✉</span><input id="loginEmail" type="email" placeholder="jina@example.com" autocomplete="email" required></div>
+<label for="loginPassword">Nenosiri</label><div class="input-wrap"><span>♙</span><input id="loginPassword" type="password" placeholder="Weka nenosiri lako" autocomplete="current-password" required minlength="6"><button class="reveal" type="button" data-target="loginPassword" aria-label="Onyesha nenosiri">◉</button></div>
+<div class="form-options"><label class="remember"><input type="checkbox" id="remember"> Nikumbuke</label><button class="text-action" type="button" id="forgotBtn">Umesahau nenosiri?</button></div>
+<button class="submit-btn" type="submit">INGIA <span>→</span></button><p class="form-message" id="loginMessage" role="status"></p>
+</form><div class="card-foot"><span>Huna akaunti bado?</span><button type="button" class="text-action" data-focus="signup">Fungua akaunti</button></div>
+</article>
+<article class="auth-card signup-card" id="signupPanel">
+<div class="card-icon user-icon" aria-hidden="true">♟</div><h2>Tengeneza akaunti</h2><p class="card-note">Jiunge nasi uanze kufurahia ZUNE Next.</p>
+<form id="signupForm">
+<label for="fullName">Jina kamili</label><div class="input-wrap"><span>♙</span><input id="fullName" type="text" placeholder="Andika jina lako" autocomplete="name" required minlength="2"></div>
+<label for="signupEmail">Barua pepe</label><div class="input-wrap"><span>✉</span><input id="signupEmail" type="email" placeholder="jina@example.com" autocomplete="email" required></div>
+<label for="signupPassword">Nenosiri</label><div class="input-wrap"><span>♙</span><input id="signupPassword" type="password" placeholder="Angalau herufi 6" autocomplete="new-password" required minlength="6"><button class="reveal" type="button" data-target="signupPassword" aria-label="Onyesha nenosiri">◉</button></div>
+<label for="confirmPassword">Thibitisha nenosiri</label><div class="input-wrap"><span>♙</span><input id="confirmPassword" type="password" placeholder="Rudia nenosiri" autocomplete="new-password" required minlength="6"><button class="reveal" type="button" data-target="confirmPassword" aria-label="Onyesha nenosiri">◉</button></div>
+<label class="terms"><input type="checkbox" id="terms" required> Nakubali <a href="#terms">Vigezo na Masharti</a></label>
+<button class="submit-btn" type="submit">JISAJILI <span>→</span></button><p class="form-message" id="signupMessage" role="status"></p>
+</form><div class="card-foot"><span>Tayari una akaunti?</span><button type="button" class="text-action" data-focus="login">Ingia hapa</button></div>
+</article>
+</section>
+<p class="security-note"><span>✓</span> Taarifa zako zinapaswa kulindwa. Usishiriki nenosiri lako na mtu mwingine.</p>
+</main><script src="js/auth.js"></script>
+</body></html>
