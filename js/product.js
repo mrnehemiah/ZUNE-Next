@@ -44,6 +44,6 @@ document.getElementById("addCart")?.addEventListener("click",async()=>{
  if(error)return showToast(error.message);
  const result=existing?await supabase.from("cart_items").update({quantity:Number(existing.quantity||1)+qty}).eq("id",existing.id):await supabase.from("cart_items").insert({user_id:user.id,product_id:currentProduct.id,quantity:qty});
  if(result.error)return showToast(result.error.message);
- showToast("Bidhaa imeongezwa kwenye kikapu.");
+ window.dispatchEvent(new Event("zune:cart-updated"));showToast("Bidhaa imeongezwa kwenye kikapu.");
 });
 loadProduct();
