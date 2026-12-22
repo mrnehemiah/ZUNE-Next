@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10131c">
+  <title>ZUNE Next — Artist & Label Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/studio.css">
+  <script src="config.js"></script><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0"></script><script defer src="assets/studio.js"></script>
+</head>
+<body>
+  <header class="studio-top"><a class="brand" href="./"><span class="brand-mark">Z</span><span>ZUNE <b>NEXT</b></span></a><span class="top-tag">ARTIST & LABEL STUDIO</span><a href="admin-music.html" class="admin-link">Admin review ↗</a></header>
+  <main class="studio-wrap">
+    <section class="studio-hero"><p class="eyebrow">YOUR MUSIC. YOUR RIGHTS. YOUR JOURNEY.</p><h1>Bring your sound<br>to <em>ZUNE Next.</em></h1><p>Apply as an Artist or Record Label, prepare your releases and submit them for Admin review.</p><div class="hero-points"><span>✦ Admin-approved publishing</span><span>✦ Rights-aware catalogue</span><span>✦ Transparent review status</span></div></section>
+    <section class="panel" id="auth-panel"><div class="panel-head"><div><p class="eyebrow">ZUNE ACCOUNT</p><h2>Sign in to continue</h2><p>Use your existing ZUNE account. New account registration is handled by ZUNE.</p></div></div><form id="signin-form" class="form-grid"><label>Email<input id="email" type="email" autocomplete="email" required></label><label>Password<input id="password" type="password" autocomplete="current-password" required></label><button class="gold-button" type="submit">Sign in</button></form><p class="form-message" id="auth-message" role="status"></p></section>
+    <section class="panel" id="application-panel" hidden><div class="panel-head"><div><p class="eyebrow">CONTRIBUTOR PROFILE</p><h2 id="application-title">Your Artist / Label application</h2><p id="application-description">Choose your contributor type and submit your details for review.</p></div><span class="status-pill" id="application-status">Not submitted</span></div>
+      <form id="application-form" class="form-grid"><label>Contributor type<select id="contributor-type" required><option value="artist">Artist</option><option value="label">Record Label</option></select></label><label>Public display name<input id="display-name" maxlength="120" required placeholder="Your artist or label name"></label><label>Country code<input id="country-code" maxlength="2" placeholder="TZ" pattern="[A-Za-z]{2}"></label><label class="full">Short bio<textarea id="bio" rows="3" maxlength="1500" placeholder="Tell listeners about your music..."></textarea></label><button class="gold-button" type="submit" id="application-submit">Submit application</button></form><p class="form-message" id="application-message" role="status"></p></section>
+    <section class="panel" id="workspace-panel" hidden><div class="panel-head"><div><p class="eyebrow">APPROVED CONTRIBUTOR</p><h2>Your release workspace</h2><p>Prepare drafts and submit them to Admin. Publishing remains Admin-controlled.</p></div><span class="status-pill approved">Approved</span></div>
+      <form id="release-form" class="form-grid"><label>Release title<input id="release-title" maxlength="180" required></label><label>Release type<select id="release-type"><option value="single">Single</option><option value="ep">EP</option><option value="album">Album</option><option value="compilation">Compilation</option></select></label><label>Release date<input id="release-date" type="date"></label><button class="gold-button" type="submit">Save release draft</button></form>
+      <div class="subsection"><h3>Your releases</h3><div id="release-list" class="stack-list"><p class="muted">Loading releases…</p></div></div>
+      <form id="track-form" class="form-grid track-form"><h3 class="full">Add a track to a draft release</h3><label>Release<select id="track-release" required></select></label><label>Track title<input id="track-title" maxlength="180" required></label><label>Track number<input id="track-number" type="number" min="1" step="1" required></label><label>ISRC (optional)<input id="track-isrc" maxlength="12"></label><label class="check-label"><input id="track-explicit" type="checkbox"> Explicit content</label><button class="gold-button" type="submit">Save track draft</button></form>
+      <div class="upload-notice"><span>🔒</span><div><b>Secure audio upload is not enabled yet</b><p>Audio upload will open after the private storage migration and server-side ingestion/validation service are reviewed and approved. Do not upload masters through a public bucket.</p></div></div>
+      <p class="form-message" id="workspace-message" role="status"></p>
+    </section>
+    <section class="panel" id="signed-panel" hidden><div class="panel-head"><div><h2>Account</h2><p id="signed-user"></p></div><button class="soft-button" id="signout-button">Sign out</button></div></section>
+    <div class="site-status" id="site-status" role="status" aria-live="polite">Connecting to ZUNE account services…</div>
+  </main>
+</body></html>
