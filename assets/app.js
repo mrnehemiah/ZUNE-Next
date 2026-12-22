@@ -92,7 +92,8 @@
         query("zune_music_download_devices","id,user_id,device_name,platform,is_primary,last_seen_at,revoked_at,created_at"),
         query("zune_music_offline_licenses","id,user_id,download_id,device_id,issued_at,expires_at,status"),
         query("zune_music_download_policies","plan_code,monthly_download_limit,offline_storage_limit,default_quality,enabled"),
-        query("zune_music_download_entitlements","plan_code,billing_period_start,billing_period_end,status")
+        query("zune_music_download_entitlements","plan_code,billing_period_start,billing_period_end,status"),
+        query("zune_music_download_notification_preferences","*")
       ]);
       state.downloads = downloads; state.devices = devices.filter(d=>!d.revoked_at); state.licenses = licenses; state.policy = policies; state.preferences = preferences[0] || null;
       const activeEntitlement = entitlements.find(e=>e.status==="active");
