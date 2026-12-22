@@ -129,8 +129,9 @@
     $("queue-list").querySelectorAll("[data-queue-id]").forEach(b=>b.addEventListener("click",()=>setDownloadStatus(b.dataset.queueId,b.dataset.next)));
   }
   function renderDevices() {
-    $("devices-list").innerHTML = state.devices.length ? state.devices.map(d=>'<div class="list-item"><span class="cover">▣</span><div class="list-main"><strong>'+escapeHtml(d.device_name||"Authorized device")+(d.is_primary?' · Primary':'')+'</strong><small>'+escapeHtml(d.platform||"Device")+' · Last active '+date(d.last_seen_at)+'</small></div><button class="mini-action" data-revoke="'+escapeHtml(d.id)+'">Remove</button></div>').join("") : '<div class="empty">No authorized devices registered.</div>';
+    $("devices-list").innerHTML = state.devices.length ? state.devices.map(d=>'<div class="list-item"><span class="cover">▣</span><div class="list-main"><strong>'+escapeHtml(d.device_name||"Authorized device")+(d.is_primary?' · Primary':'')+'</strong><small>'+escapeHtml(d.platform||"Device")+' · Last active '+date(d.last_seen_at)+'</small></div>'+(d.is_primary?'':'<button class="mini-action" data-primary="'+escapeHtml(d.id)+'">Make primary</button>')+'<button class="mini-action" data-revoke="'+escapeHtml(d.id)+'">Remove</button></div>').join("") : '<div class="empty">No authorized devices registered.</div>';
     $("devices-list").querySelectorAll("[data-revoke]").forEach(b=>b.addEventListener("click",()=>revokeDevice(b.dataset.revoke)));
+    $("devices-list").querySelectorAll("[data-primary]").forEach(b=>b.addEventListener("click",()=>makePrimaryDevice(b.dataset.primary)));
   }
   function renderPreferences() {
     const p = state.preferences || {};
@@ -182,6 +183,12 @@
     if(!confirm("Remove this download from your ZUNE offline list?")) return;
     const {error} = await state.client.from("zune_music_downloads").update({status:"removed",removed_at:new Date().toISOString()}).eq("id",id).eq("user_id",state.user.id);
     if(error) notice(error.message,true); else { notice("Download removed from this account's offline list."); await refresh(); }
+  }
+  async function makePrimaryDevice(id) {
+    const clear = await state.client.from("zune_music_download_devices").update({is_primary:false}).eq("user_id",state.user.id).eq("is_primary",true).is("revoked_at",null);
+    if (clear.error) { notice(clear.error.message,true); return; }
+    const set = await state.client.from("zune_music_download_devices").update({is_primary:true,last_seen_at:new Date().toISOString()}).eq("id",id).eq("user_id",state.user.id);
+    if (set.error) notice(set.error.message,true); else { notice("Primary device updated."); await refresh(); }
   }
   async function revokeDevice(id) {
     if(!confirm("Remove this device's offline authorization?")) return;
