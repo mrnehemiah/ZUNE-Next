@@ -2,7 +2,7 @@
   "use strict";
   const $ = (id) => document.getElementById(id);
   const cfg = window.ZUNE_NEXT_CONFIG || {};
-  const state = { client: null, user: null, downloads: [], devices: [], licenses: [], policy: null, filter: "all" };
+  const state = { client: null, user: null, downloads: [], devices: [], licenses: [], policy: null, preferences: null, filter: "all" };
   const notice = (message, error = false) => { $("notice").textContent = message; $("notice").style.background = error ? "#fff0ef" : "#f0efff"; $("notice").style.color = error ? "#bd514c" : "#6652d8"; };
   const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const date = (value) => value ? new Intl.DateTimeFormat(undefined,{dateStyle:"medium"}).format(new Date(value)) : "—";
@@ -21,7 +21,7 @@
     $("review-storage").addEventListener("click", showStorageSuggestions);
     $("download-filter").addEventListener("click", cycleFilter);
     $("retry-failed").addEventListener("click", () => updateByStatus("failed","queued"));
-    $("clear-completed").addEventListener("click", clearCompleted);
+    $("clear-completed").addEventListener("click", clearCompleted);\n    $("authorize-device").addEventListener("click", authorizeThisDevice);\n    $("save-preferences").addEventListener("click", savePreferences);
     if (!supabaseReady()) {
       setConnection(false,"Setup required");
       notice("Add the ZUNE Supabase publishable key in config.js, then reload. No secret key is needed in the browser.",true);
@@ -85,21 +85,21 @@
     $("signout-button").hidden = false;
     notice("Loading your download account…");
     try {
-      const [downloads,devices,licenses,policies,entitlements] = await Promise.all([
+      const [downloads,devices,licenses,policies,entitlements,preferences] = await Promise.all([
         query("zune_music_downloads","id,user_id,track_title,artist_name,album_title,quality,status,created_at,completed_at,device_id,file_size_bytes"),
         query("zune_music_download_devices","id,user_id,device_name,platform,is_primary,last_seen_at,revoked_at,created_at"),
         query("zune_music_offline_licenses","id,user_id,download_id,device_id,issued_at,expires_at,status"),
         query("zune_music_download_policies","plan_code,monthly_download_limit,offline_storage_limit,default_quality,enabled"),
         query("zune_music_download_entitlements","plan_code,billing_period_start,billing_period_end,status")
       ]);
-      state.downloads = downloads; state.devices = devices.filter(d=>!d.revoked_at); state.licenses = licenses; state.policy = policies;
+      state.downloads = downloads; state.devices = devices.filter(d=>!d.revoked_at); state.licenses = licenses; state.policy = policies; state.preferences = preferences[0] || null;
       const activeEntitlement = entitlements.find(e=>e.status==="active");
       const plan = activeEntitlement?.plan_code || "free";
       const policy = policies.find(p=>p.plan_code===plan) || policies.find(p=>p.plan_code==="free");
       $("plan-label").textContent = "Plan: " + plan.replaceAll("_"," ").replace(/\b\w/g,c=>c.toUpperCase());
       const start = activeEntitlement?.billing_period_start ? new Date(activeEntitlement.billing_period_start) : new Date(new Date().getFullYear(),new Date().getMonth(),1);
       const end = activeEntitlement?.billing_period_end ? new Date(activeEntitlement.billing_period_end) : new Date(new Date().getFullYear(),new Date().getMonth()+1,1);
-      const used = downloads.filter(d=>new Date(d.created_at)>=start && new Date(d.created_at)<end && !["failed","cancelled","removed"].includes(d.status)).length;
+      const used = downloads.filter(d=>new Date(d.created_at)>=start && new Date(d.created_at)<end && !["failed","cancelled"].includes(d.status)).length;
       const limit = policy?.monthly_download_limit ?? (plan==="free"?20:500);
       $("quota-value").textContent = used + " / " + limit;
       $("quota-caption").textContent = Math.max(0,limit-used) + " remaining this period";
@@ -107,7 +107,7 @@
       $("device-value").textContent = state.devices.length + " / 5"; $("device-count").textContent = state.devices.length + "/5";
       $("license-value").textContent = licenses.filter(l=>l.status==="active" && new Date(l.expires_at)>new Date()).length;
       $("download-value").textContent = downloads.length; $("storage-count").textContent = downloads.filter(d=>d.status==="completed").length;
-      renderDownloads(); renderQueue(); renderDevices(); renderLicenses();
+      renderDownloads(); renderQueue(); renderDevices(); renderLicenses(); renderPreferences();
       notice("Your ZUNE Next download data is up to date.");
     } catch (error) {
       notice("Could not load Downloads data: " + error.message + ". The database migration must be reviewed and applied before this module can connect.",true);
@@ -128,6 +128,45 @@
   function renderDevices() {
     $("devices-list").innerHTML = state.devices.length ? state.devices.map(d=>'<div class="list-item"><span class="cover">▣</span><div class="list-main"><strong>'+escapeHtml(d.device_name||"Authorized device")+(d.is_primary?' · Primary':'')+'</strong><small>'+escapeHtml(d.platform||"Device")+' · Last active '+date(d.last_seen_at)+'</small></div><button class="mini-action" data-revoke="'+escapeHtml(d.id)+'">Remove</button></div>').join("") : '<div class="empty">No authorized devices registered.</div>';
     $("devices-list").querySelectorAll("[data-revoke]").forEach(b=>b.addEventListener("click",()=>revokeDevice(b.dataset.revoke)));
+  }
+  function renderPreferences() {
+    const p = state.preferences || {};
+    $("network-preference").value = p.preferred_network_mode || "wifi_only";
+    $("quality-preference").value = p.preferred_quality || "adaptive";
+    $("smart-downloads").checked = p.smart_downloads_enabled !== false;
+    $("push-notifications").checked = p.push_notifications !== false;
+    $("smart-chat-notifications").checked = p.smart_chat_notifications === true;
+  }
+  async function savePreferences() {
+    const payload = {
+      user_id: state.user.id,
+      preferred_network_mode: $("network-preference").value,
+      preferred_quality: $("quality-preference").value,
+      smart_downloads_enabled: $("smart-downloads").checked,
+      push_notifications: $("push-notifications").checked,
+      smart_chat_notifications: $("smart-chat-notifications").checked,
+      updated_at: new Date().toISOString()
+    };
+    const {error} = await state.client.from("zune_music_download_notification_preferences").upsert(payload,{onConflict:"user_id"});
+    if (error) notice(error.message,true); else { state.preferences = payload; notice("Download preferences saved."); }
+  }
+  async function authorizeThisDevice() {
+    if (!state.user) return;
+    if (state.devices.length >= 5) { notice("You have reached the five-device limit. Remove a device before adding another.",true); return; }
+    try {
+      let localId = localStorage.getItem("zune-next-device-id");
+      if (!localId) { localId = crypto.randomUUID(); localStorage.setItem("zune-next-device-id",localId); }
+      const digest = await crypto.subtle.digest("SHA-256",new TextEncoder().encode(localId));
+      const fingerprint = Array.from(new Uint8Array(digest)).map(b=>b.toString(16).padStart(2,"0")).join("");
+      const ua = navigator.userAgent;
+      const deviceName = /Android/i.test(ua) ? "Android device" : /iPhone|iPad/i.test(ua) ? "Apple mobile device" : /Windows/i.test(ua) ? "Windows device" : /Mac/i.test(ua) ? "Mac device" : "Web browser";
+      const {error} = await state.client.from("zune_music_download_devices").upsert({
+        user_id:state.user.id,device_name:deviceName,platform:navigator.platform||"web",
+        device_fingerprint_hash:fingerprint,is_primary:state.devices.length===0,
+        last_seen_at:new Date().toISOString(),revoked_at:null
+      },{onConflict:"user_id,device_fingerprint_hash"});
+      if(error) notice(error.message,true); else { notice("This device is now authorized."); await refresh(); }
+    } catch(error) { notice("Device authorization needs a secure browser context: "+error.message,true); }
   }
   function renderLicenses() {
     $("licenses-list").innerHTML = state.licenses.length ? state.licenses.map(l=>'<div class="list-item"><span class="cover">◉</span><div class="list-main"><strong>Offline access</strong><small>'+escapeHtml(l.status)+' · Expires '+date(l.expires_at)+'</small></div><span class="status '+statusClass(new Date(l.expires_at)>new Date()?"active":"expired")+'">'+(new Date(l.expires_at)>new Date()?"Valid":"Expired")+'</span></div>').join("") : '<div class="empty">No offline licenses yet.</div>';
