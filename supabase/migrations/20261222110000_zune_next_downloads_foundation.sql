@@ -126,7 +126,7 @@ create or replace function public.zune_music_guard_device_limit()
 returns trigger
 language plpgsql
 security definer
-set search_path = pg_catalog, public
+set search_path = ''
 as $$
 declare
   active_count integer;
@@ -155,7 +155,7 @@ create or replace function public.zune_music_guard_monthly_quota()
 returns trigger
 language plpgsql
 security definer
-set search_path = pg_catalog, public
+set search_path = ''
 as $$
 declare
   v_plan text := 'free';
@@ -172,12 +172,12 @@ begin
     into v_plan, v_start, v_end
   from public.zune_music_download_entitlements e
   where e.user_id = new.user_id and e.status = 'active'
-    and e.billing_period_start <= now() and e.billing_period_end > now()
+    and e.billing_period_start <= pg_catalog.now() and e.billing_period_end > pg_catalog.now()
   order by e.billing_period_end desc limit 1;
 
   if not found then
     v_plan := 'free';
-    v_start := date_trunc('month', now());
+    v_start := pg_catalog.date_trunc('month', pg_catalog.now());
     v_end := v_start + interval '1 month';
   end if;
 
@@ -190,7 +190,7 @@ begin
   end if;
 
   -- Serialize quota checks per account so concurrent requests cannot exceed the fixed limit.
-  perform pg_advisory_xact_lock(hashtextextended(new.user_id::text, 0));
+  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(new.user_id::text, 0));
 
   select count(*) into v_used
   from public.zune_music_downloads d
@@ -209,6 +209,14 @@ drop trigger if exists zune_music_monthly_quota_guard on public.zune_music_downl
 create trigger zune_music_monthly_quota_guard
 before insert on public.zune_music_downloads
 for each row execute function public.zune_music_guard_monthly_quota();
+
+revoke all on table public.zune_music_download_policies from anon, authenticated;
+revoke all on table public.zune_music_download_entitlements from anon, authenticated;
+revoke all on table public.zune_music_download_devices from anon, authenticated;
+revoke all on table public.zune_music_downloads from anon, authenticated;
+revoke all on table public.zune_music_offline_licenses from anon, authenticated;
+revoke all on table public.zune_music_download_notification_preferences from anon, authenticated;
+revoke all on table public.zune_music_download_events from anon, authenticated;
 
 alter table public.zune_music_download_policies enable row level security;
 alter table public.zune_music_download_entitlements enable row level security;
@@ -269,11 +277,11 @@ create policy "music download events admin read"
 on public.zune_music_download_events for select to authenticated
 using (exists(select 1 from public.profiles p where p.id = (select auth.uid()) and p.role = 'admin'));
 
-grant select on public.zune_music_download_policies to authenticated;
+grant select, insert, update, delete on public.zune_music_download_policies to authenticated;
 grant select, insert, update, delete on public.zune_music_download_devices to authenticated;
 grant select, insert, update, delete on public.zune_music_downloads to authenticated;
-grant select on public.zune_music_download_entitlements to authenticated;
-grant select on public.zune_music_offline_licenses to authenticated;
+grant select, insert, update, delete on public.zune_music_download_entitlements to authenticated;
+grant select, insert, update, delete on public.zune_music_offline_licenses to authenticated;
 grant select, insert, update on public.zune_music_download_notification_preferences to authenticated;
 grant select on public.zune_music_download_events to authenticated;
 
