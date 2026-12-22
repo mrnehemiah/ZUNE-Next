@@ -1,6 +1,6 @@
 begin;
 
-select plan(18);
+select plan(20);
 
 select has_table('public','zune_music_contributors','music contributor applications table exists');
 select has_table('public','zune_music_releases','music releases table exists');
@@ -19,6 +19,8 @@ select ok((select relrowsecurity from pg_class where oid='public.zune_music_rele
 select ok(exists(select 1 from storage.buckets where id='zune-music-private' and public=false),'dedicated music bucket exists and is private');
 select is((select count(*)::integer from pg_policies where schemaname='storage' and tablename='objects' and (coalesce(qual,'') ilike '%zune-music-private%' or coalesce(with_check,'') ilike '%zune-music-private%')),0,'no direct client Storage object policies for music bucket');
 select ok(not has_table_privilege('anon','public.zune_music_track_assets','select'),'anonymous users cannot read private asset manifest');
+select ok(has_table_privilege('anon','public.zune_music_releases','select'),'anonymous catalogue readers can select releases subject to RLS');
+select ok(has_table_privilege('anon','public.zune_music_tracks','select'),'anonymous catalogue readers can select tracks subject to RLS');
 select ok(not exists(select 1 from pg_policies where schemaname='public' and tablename='zune_music_release_rights' and 'anon'=any(roles)),'anonymous users have no rights-table policy');
 select ok(not exists(select 1 from information_schema.columns where table_schema='public' and table_name='zune_music_public_contributors' and column_name in ('user_id','review_note','reviewed_by')),'public contributor view omits account and review fields');
 select ok(exists(select 1 from pg_policies where schemaname='public' and tablename='zune_music_releases' and policyname='music releases public published read'),'public catalogue policy is scoped to published releases');
