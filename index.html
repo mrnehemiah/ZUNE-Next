@@ -63,7 +63,7 @@
 
       <section class="content-grid lower-grid">
         <article class="panel" id="devices">
-          <div class="panel-head"><div><h3>Authorized devices</h3><p>Manage offline access on up to five devices.</p></div><span class="count-pill" id="device-count">0/5</span></div>
+          <div class="panel-head"><div><h3>Authorized devices</h3><p>Manage offline access on up to five devices.</p></div><div class="top-actions"><span class="count-pill" id="device-count">0/5</span><button class="soft-button" id="authorize-device">Authorize this device</button></div></div>
           <div id="devices-list" class="stack-list"><div class="empty">Sign in to see your devices.</div></div>
         </article>
         <article class="panel" id="offline">
@@ -75,6 +75,18 @@
       <section class="panel storage-panel" id="storage">
         <div class="panel-head"><div><h3>Smart storage manager</h3><p>Review saved music and clean up space when you choose.</p></div><span class="storage-badge">You control deletion</span></div>
         <div class="storage-content"><div class="storage-meter"><div class="storage-ring"><span id="storage-count">—</span><small>downloads</small></div></div><div class="storage-copy"><strong>Keep your offline library organized</strong><p>ZUNE Next can identify old downloads and suggest items to remove. Automatic cleanup never deletes music without your approval.</p><button class="soft-button" id="review-storage">Review storage suggestions</button></div></div>
+      </section>
+
+      <section class="panel storage-panel" id="preferences">
+        <div class="panel-head"><div><h3>Download preferences</h3><p>Choose how downloads use your data and device storage.</p></div><span class="storage-badge">Saved to your account</span></div>
+        <div class="preference-grid">
+          <label>Network preference<select id="network-preference"><option value="wifi_only">Wi-Fi only</option><option value="wifi_and_mobile">Wi-Fi + Mobile Data</option></select></label>
+          <label>Default download quality<select id="quality-preference"><option value="adaptive">Adaptive quality</option><option value="aac_128">Standard AAC 128 kbps</option><option value="aac_256">High Quality AAC 256 kbps</option><option value="flac_lossless">Lossless FLAC</option><option value="hi_res">Hi-Res (source permitting)</option></select></label>
+          <label class="toggle-row"><span><b>Smart Downloads</b><small>Automatically manage eligible downloads within your quota.</small></span><input id="smart-downloads" type="checkbox" checked></label>
+          <label class="toggle-row"><span><b>Push notifications</b><small>Receive download and license alerts.</small></span><input id="push-notifications" type="checkbox" checked></label>
+          <label class="toggle-row"><span><b>Smart Chat alerts</b><small>Optional updates through Smart Chat.</small></span><input id="smart-chat-notifications" type="checkbox"></label>
+        </div>
+        <button class="soft-button" id="save-preferences">Save preferences</button>
       </section>
 
       <section class="notice" id="notice" role="status" aria-live="polite">Connect to your ZUNE account to manage your music downloads.</section>
