@@ -106,6 +106,26 @@ create table if not exists public.zune_music_release_rights (
 create index if not exists zune_music_release_rights_window_idx
   on public.zune_music_release_rights(release_id,status,valid_from,valid_until);
 
+create or replace function public.zune_music_release_globally_licensed(p_release_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $
+  select exists (
+    select 1
+    from public.zune_music_release_rights rr
+    where rr.release_id = p_release_id
+      and rr.status = 'active'
+      and rr.territory_code = '*'
+      and rr.valid_from <= pg_catalog.now()
+      and (rr.valid_until is null or rr.valid_until > pg_catalog.now())
+  );
+$;
+revoke all on function public.zune_music_release_globally_licensed(uuid) from public, anon, authenticated;
+grant execute on function public.zune_music_release_globally_licensed(uuid) to anon, authenticated;
+
 -- Dedicated private bucket. Existing public buckets used by Marketplace/Reels are untouched.
 insert into storage.buckets (id,name,public,file_size_limit,allowed_mime_types)
 values (
@@ -170,11 +190,7 @@ with check (exists(select 1 from public.profiles p where p.id = (select auth.uid
 
 create policy "music releases public published read"
 on public.zune_music_releases for select to anon,authenticated
-using (status = 'published' and (release_date is null or release_date <= now()) and exists(
-  select 1 from public.zune_music_release_rights rr
-  where rr.release_id = id and rr.status = 'active' and rr.territory_code = '*'
-    and rr.valid_from <= now() and (rr.valid_until is null or rr.valid_until > now())
-));
+using (status = 'published' and (release_date is null or release_date <= now()) and public.zune_music_release_globally_licensed(id));
 create policy "music releases contributor read"
 on public.zune_music_releases for select to authenticated
 using (exists(select 1 from public.zune_music_contributors c where c.id = contributor_id and c.user_id = (select auth.uid())));
@@ -207,11 +223,7 @@ using (status = 'published' and exists(
   select 1 from public.zune_music_releases r
   where r.id = release_id and r.status = 'published'
   and (r.release_date is null or r.release_date <= now())
-  and exists(
-    select 1 from public.zune_music_release_rights rr
-    where rr.release_id = r.id and rr.status = 'active' and rr.territory_code = '*'
-      and rr.valid_from <= now() and (rr.valid_until is null or rr.valid_until > now())
-  )
+  and public.zune_music_release_globally_licensed(r.id)
 ));
 create policy "music tracks contributor read"
 on public.zune_music_tracks for select to authenticated
