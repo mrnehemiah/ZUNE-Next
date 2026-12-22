@@ -18,7 +18,7 @@ This repository currently contains the first implementation slice for the ZUNE N
 2. Do not put a `service_role` key or any secret in browser code.
 3. Sign in using an existing ZUNE account.
 
-## Backend rollout — approval required
+## Database tests\nThe pgTAP schema/quotas test is in `supabase/tests/zune_next_downloads_schema.test.sql`. It must be run against a local Supabase test database after the migration is applied there; it has not been run in this production project.\n\n## Backend rollout — approval required
 The migration at `supabase/migrations/20261222110000_zune_next_downloads_foundation.sql` is prepared but **not applied**. Review it and approve the production change before applying it to the ZUNE Supabase project.
 
 The migration creates only music-specific tables, RLS policies, indexes and internal quota/device guards. It does not alter Marketplace orders, seller allocations, driver payouts, Smart Chat data, existing Auth users, or existing Storage buckets.
