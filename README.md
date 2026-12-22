@@ -7,7 +7,7 @@ This repository currently contains the first implementation slice for the ZUNE N
 - Existing ZUNE Supabase email/password sign-in.
 - Account-scoped download, device and offline-license views.
 - Device removal, queue pause/resume, failed retry, completed-item cleanup.
-- Storage review suggestions; deletion always requires user confirmation.
+- Storage review suggestions; deletion always requires user confirmation.\n- Device authorization, primary-device switching and account-level device revocation.\n- Saved network, audio-quality and Smart Downloads preferences plus Push/Smart Chat opt-in settings.
 - SQL migration isolated to `zune_music_*` objects.
 - Fixed monthly quotas: Free 20; Individual 500; Student 500; Family 500 per member.
 - Free quota resets on the calendar month; paid quota follows trusted billing-period dates.
