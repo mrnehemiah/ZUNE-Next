@@ -164,9 +164,11 @@ grant select, insert on public.zune_music_contributors to authenticated;
 grant update (display_name,public_slug,bio,country_code) on public.zune_music_contributors to authenticated;
 grant update (status,reviewed_by,reviewed_at,review_note,updated_at) on public.zune_music_contributors to authenticated;
 grant select, insert on public.zune_music_releases to authenticated;
+grant select on public.zune_music_releases to anon;
 grant update (title,release_type,release_date,metadata) on public.zune_music_releases to authenticated;
 grant update (status,updated_at) on public.zune_music_releases to authenticated;
 grant select, insert on public.zune_music_tracks to authenticated;
+grant select on public.zune_music_tracks to anon;
 grant update (title,track_number,duration_ms,isrc,is_explicit) on public.zune_music_tracks to authenticated;
 grant update (status,updated_at) on public.zune_music_tracks to authenticated;
 grant select on public.zune_music_track_assets to authenticated;
@@ -183,6 +185,10 @@ with check (
   and reviewed_by is null
   and reviewed_at is null
 );
+create policy "music contributors owner pending update"
+on public.zune_music_contributors for update to authenticated
+using (user_id = (select auth.uid()) and status = 'pending')
+with check (user_id = (select auth.uid()) and status = 'pending' and reviewed_by is null and reviewed_at is null);
 create policy "music contributors admin manage"
 on public.zune_music_contributors for all to authenticated
 using (exists(select 1 from public.profiles p where p.id = (select auth.uid()) and p.role = 'admin'))
@@ -208,7 +214,7 @@ using (status = 'draft' and exists(
   select 1 from public.zune_music_contributors c
   where c.id = contributor_id and c.user_id = (select auth.uid()) and c.status = 'approved'
 ))
-with check (status = 'draft' and exists(
+with check (status in ('draft','pending_review') and exists(
   select 1 from public.zune_music_contributors c
   where c.id = contributor_id and c.user_id = (select auth.uid()) and c.status = 'approved'
 ));
@@ -244,7 +250,7 @@ using (status = 'draft' and exists(
   select 1 from public.zune_music_contributors c
   where c.id = contributor_id and c.user_id = (select auth.uid()) and c.status = 'approved'
 ))
-with check (status = 'draft' and exists(
+with check (status in ('draft','pending_review') and exists(
   select 1 from public.zune_music_contributors c
   where c.id = contributor_id and c.user_id = (select auth.uid()) and c.status = 'approved'
 ));
