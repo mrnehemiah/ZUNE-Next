@@ -134,10 +134,13 @@ revoke all on table public.zune_music_release_rights from anon, authenticated;
 
 grant select, insert on public.zune_music_contributors to authenticated;
 grant update (display_name,public_slug,bio,country_code) on public.zune_music_contributors to authenticated;
+grant update (status,reviewed_by,reviewed_at,review_note,updated_at) on public.zune_music_contributors to authenticated;
 grant select, insert on public.zune_music_releases to authenticated;
-grant update (title,release_type,release_date,artwork_object_path,metadata) on public.zune_music_releases to authenticated;
+grant update (title,release_type,release_date,metadata) on public.zune_music_releases to authenticated;
+grant update (status,updated_at) on public.zune_music_releases to authenticated;
 grant select, insert on public.zune_music_tracks to authenticated;
 grant update (title,track_number,duration_ms,isrc,is_explicit) on public.zune_music_tracks to authenticated;
+grant update (status,updated_at) on public.zune_music_tracks to authenticated;
 grant select on public.zune_music_track_assets to authenticated;
 grant select on public.zune_music_release_rights to authenticated;
 
@@ -224,9 +227,11 @@ with check (exists(select 1 from public.profiles p where p.id = (select auth.uid
 create policy "music track assets admin read"
 on public.zune_music_track_assets for select to authenticated
 using (exists(select 1 from public.profiles p where p.id = (select auth.uid()) and p.role = 'admin'));
-create policy "music rights admin read"
-on public.zune_music_release_rights for select to authenticated
-using (exists(select 1 from public.profiles p where p.id = (select auth.uid()) and p.role = 'admin'));
+create policy "music rights admin manage"
+on public.zune_music_release_rights for all to authenticated
+using (exists(select 1 from public.profiles p where p.id = (select auth.uid()) and p.role = 'admin'))
+with check (exists(select 1 from public.profiles p where p.id = (select auth.uid()) and p.role = 'admin'));
+grant insert,update,delete on public.zune_music_release_rights to authenticated;
 
 comment on table public.zune_music_contributors is 'Separate Artist and Record Label applications; does not alter the shared ZUNE user_role enum.';
 comment on table public.zune_music_releases is 'Music release catalogue; only Admin can change moderation/publication status.';
