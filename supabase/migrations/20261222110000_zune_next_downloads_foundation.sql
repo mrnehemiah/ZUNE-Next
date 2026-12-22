@@ -92,6 +92,9 @@ create index if not exists zune_music_licenses_user_expiry_idx
 
 create table if not exists public.zune_music_download_notification_preferences (
   user_id uuid primary key references auth.users(id) on delete cascade,
+  preferred_network_mode text not null default 'wifi_only' check (preferred_network_mode in ('wifi_only','wifi_and_mobile')),
+  preferred_quality text not null default 'adaptive' check (preferred_quality in ('adaptive','aac_128','aac_256','flac_lossless','hi_res')),
+  smart_downloads_enabled boolean not null default true,
   download_started boolean not null default true,
   download_completed boolean not null default true,
   download_failed boolean not null default true,
@@ -186,11 +189,14 @@ begin
     raise exception 'Download policy is not configured for this plan' using errcode = 'P0001';
   end if;
 
+  -- Serialize quota checks per account so concurrent requests cannot exceed the fixed limit.
+  perform pg_advisory_xact_lock(hashtextextended(new.user_id::text, 0));
+
   select count(*) into v_used
   from public.zune_music_downloads d
   where d.user_id = new.user_id
     and d.created_at >= v_start and d.created_at < v_end
-    and d.status not in ('failed','cancelled','removed');
+    and d.status not in ('failed','cancelled');
 
   if v_used >= v_limit then
     raise exception 'Monthly download quota reached' using errcode = 'P0001';
