@@ -31,7 +31,7 @@ The pgTAP test at supabase/tests/zune_next_downloads_schema.test.sql has not bee
 - The database foundation stores license-token hashes only; it is not a cryptographic DRM implementation.
 
 ## Music catalogue foundation draft
-A proposed catalogue and private Storage migration is being prepared for code review at supabase/migrations/20261222123000_zune_next_catalogue_foundation.sql. It is not applied to production. The separate contributor registry is designed for Artist and Record Label approvals without changing the shared ZUNE user_role enum. See docs/MUSIC_CATALOGUE_MODEL.md.
+The catalogue and private Storage migration is merged into main at supabase/migrations/20261222123000_zune_next_catalogue_foundation.sql. It is not applied to production. The separate contributor registry is designed for Artist and Record Label approvals without changing the shared ZUNE user_role enum. See docs/MUSIC_CATALOGUE_MODEL.md.
 
 ## Secure audio and DRM boundary
 The Downloads foundation does not provide a licensed music catalogue, private music bucket, secure audio delivery, streaming authorization, cryptographic DRM, background transcoding, or offline license issuance/renewal services. These are separate upcoming modules.
