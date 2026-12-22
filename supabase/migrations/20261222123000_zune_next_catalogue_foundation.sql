@@ -23,6 +23,14 @@ create table if not exists public.zune_music_contributors (
 create index if not exists zune_music_contributors_user_status_idx
   on public.zune_music_contributors(user_id,status);
 
+create or replace view public.zune_music_public_contributors
+with (security_barrier = true)
+as
+select id, contributor_type, display_name, public_slug, bio, country_code
+from public.zune_music_contributors
+where status = 'approved';
+grant select on public.zune_music_public_contributors to anon, authenticated;
+
 create table if not exists public.zune_music_releases (
   id uuid primary key default gen_random_uuid(),
   contributor_id uuid not null references public.zune_music_contributors(id) on delete restrict,
@@ -162,7 +170,11 @@ with check (exists(select 1 from public.profiles p where p.id = (select auth.uid
 
 create policy "music releases public published read"
 on public.zune_music_releases for select to anon,authenticated
-using (status = 'published' and (release_date is null or release_date <= now()));
+using (status = 'published' and (release_date is null or release_date <= now()) and exists(
+  select 1 from public.zune_music_release_rights rr
+  where rr.release_id = id and rr.status = 'active' and rr.territory_code = '*'
+    and rr.valid_from <= now() and (rr.valid_until is null or rr.valid_until > now())
+));
 create policy "music releases contributor read"
 on public.zune_music_releases for select to authenticated
 using (exists(select 1 from public.zune_music_contributors c where c.id = contributor_id and c.user_id = (select auth.uid())));
@@ -195,6 +207,11 @@ using (status = 'published' and exists(
   select 1 from public.zune_music_releases r
   where r.id = release_id and r.status = 'published'
   and (r.release_date is null or r.release_date <= now())
+  and exists(
+    select 1 from public.zune_music_release_rights rr
+    where rr.release_id = r.id and rr.status = 'active' and rr.territory_code = '*'
+      and rr.valid_from <= now() and (rr.valid_until is null or rr.valid_until > now())
+  )
 ));
 create policy "music tracks contributor read"
 on public.zune_music_tracks for select to authenticated
