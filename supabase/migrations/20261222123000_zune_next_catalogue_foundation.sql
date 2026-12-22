@@ -18,7 +18,7 @@ create table if not exists public.zune_music_contributors (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   unique(user_id, contributor_type),
-  check ((status = 'pending' and reviewed_at is null) or status <> 'pending')
+  check ((status = 'pending' and reviewed_at is null and reviewed_by is null) or (status <> 'pending' and reviewed_at is not null and reviewed_by is not null))
 );
 create index if not exists zune_music_contributors_user_status_idx
   on public.zune_music_contributors(user_id,status);
@@ -154,11 +154,11 @@ alter table public.zune_music_tracks enable row level security;
 alter table public.zune_music_track_assets enable row level security;
 alter table public.zune_music_release_rights enable row level security;
 
-revoke all on table public.zune_music_contributors from anon, authenticated;
-revoke all on table public.zune_music_releases from anon, authenticated;
-revoke all on table public.zune_music_tracks from anon, authenticated;
-revoke all on table public.zune_music_track_assets from anon, authenticated;
-revoke all on table public.zune_music_release_rights from anon, authenticated;
+revoke all on table public.zune_music_contributors from public, anon, authenticated;
+revoke all on table public.zune_music_releases from public, anon, authenticated;
+revoke all on table public.zune_music_tracks from public, anon, authenticated;
+revoke all on table public.zune_music_track_assets from public, anon, authenticated;
+revoke all on table public.zune_music_release_rights from public, anon, authenticated;
 
 grant select, insert on public.zune_music_contributors to authenticated;
 grant update (display_name,public_slug,bio,country_code) on public.zune_music_contributors to authenticated;
