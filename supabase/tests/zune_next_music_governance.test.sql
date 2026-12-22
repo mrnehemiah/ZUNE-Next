@@ -1,6 +1,6 @@
 begin;
 
-select plan(27);
+select plan(30);
 
 select has_table('public','zune_music_contributors','music contributor applications table exists');
 select has_table('public','zune_music_releases','music releases table exists');
