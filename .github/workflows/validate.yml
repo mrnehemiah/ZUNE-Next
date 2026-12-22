@@ -1,4 +1,4 @@
-name: Validate ZUNE Next Downloads
+name: Validate ZUNE Next Web App
 
 on:
   push:
@@ -20,10 +20,15 @@ jobs:
         with:
           node-version: 22
       - name: Check JavaScript syntax
-        run: node --check assets/app.js
+        run: |
+          node --check assets/app.js
+          node --check assets/home.js
       - name: Verify required module files
         run: |
           test -s index.html
+          test -s downloads.html
+          test -s assets/home.css
+          test -s assets/home.js
           test -s assets/app.css
           test -s assets/app.js
           test -s config.js
