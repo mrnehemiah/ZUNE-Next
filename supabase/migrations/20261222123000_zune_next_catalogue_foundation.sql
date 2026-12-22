@@ -112,7 +112,7 @@ language sql
 stable
 security definer
 set search_path = ''
-as $
+as $$
   select exists (
     select 1
     from public.zune_music_release_rights rr
@@ -122,7 +122,7 @@ as $
       and rr.valid_from <= pg_catalog.now()
       and (rr.valid_until is null or rr.valid_until > pg_catalog.now())
   );
-$;
+$$;
 revoke all on function public.zune_music_release_globally_licensed(uuid) from public, anon, authenticated;
 grant execute on function public.zune_music_release_globally_licensed(uuid) to anon, authenticated;
 
