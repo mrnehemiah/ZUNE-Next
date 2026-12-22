@@ -167,9 +167,13 @@ begin
   if auth.uid() is not null and auth.uid() <> new.user_id then
     raise exception 'Cannot create a download for another account' using errcode = '42501';
   end if;
-  -- Never trust client-supplied timestamps or status for quota accounting.
-  new.created_at := pg_catalog.now();
-  new.status := 'queued';
+  -- Inserts are always new quota reservations; clients cannot backdate or pre-mark them failed.
+  if tg_op = 'INSERT' then
+    new.created_at := pg_catalog.now();
+    new.status := 'queued';
+  elsif not (old.status = 'failed' and new.status = 'queued') then
+    return new;
+  end if;
 
   select e.plan_code, e.billing_period_start, e.billing_period_end
     into v_plan, v_start, v_end
@@ -210,7 +214,7 @@ $$;
 revoke all on function public.zune_music_guard_monthly_quota() from public, anon, authenticated;
 drop trigger if exists zune_music_monthly_quota_guard on public.zune_music_downloads;
 create trigger zune_music_monthly_quota_guard
-before insert on public.zune_music_downloads
+before insert or update of status on public.zune_music_downloads
 for each row execute function public.zune_music_guard_monthly_quota();
 
 create or replace function public.zune_music_guard_download_update()
