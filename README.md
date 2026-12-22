@@ -1,37 +1,44 @@
 # ZUNE Next — Downloads & Offline System
 
-This repository currently contains the first implementation slice for the ZUNE Next Downloads & Offline System.
+This repository contains the first implementation slice for ZUNE Next Downloads & Offline, plus the Home experience.
 
 ## Included
+- Responsive ZUNE Next Home with dark/light themes.
 - Responsive Downloads dashboard and download queue.
-- Existing ZUNE Supabase email/password sign-in.
+- Existing ZUNE Supabase email/password sign-in; no separate registration flow.
 - Account-scoped download, device and offline-license views.
-- Device removal, queue pause/resume, failed retry, completed-item cleanup.
-- Storage review suggestions; deletion always requires user confirmation.
+- Device removal, queue pause/resume, failed retry and completed-item cleanup.
 - Device authorization, primary-device switching and account-level device revocation.
-- Saved network, audio-quality and Smart Downloads preferences plus Push/Smart Chat opt-in settings.
-- SQL migration isolated to `zune_music_*` objects.
-- Fixed monthly quotas: Free 20; Individual 500; Student 500; Family 500 per member.
-- Free quota resets on the calendar month; paid quota follows trusted billing-period dates.
-- Five active devices per account; offline license records default to 30 days.
+- Saved network, audio-quality and Smart Downloads preferences.
+- Push and Smart Chat notification opt-in preferences.
+- Downloads foundation SQL migration and schema/quota test file.
 
-## Configure
-1. Set `supabaseUrl` and the public Supabase publishable key in `config.js`.
-2. Do not put a `service_role` key or any secret in browser code.
-3. Sign in using an existing ZUNE account.
+## Supabase configuration
+1. config.js contains the public Supabase project URL and publishable key.
+2. Never place a service_role key or any server secret in browser code.
+3. Users sign in with an existing ZUNE account.
 
-## Database tests
-The pgTAP schema/quotas test is in `supabase/tests/zune_next_downloads_schema.test.sql`. It must be run against a local Supabase test database after the migration is applied there; it has not been run in this production project.
+## Production database status
+The migration at supabase/migrations/20261222110000_zune_next_downloads_foundation.sql was applied to the ZUNE Supabase project as migration zune_next_downloads_foundation_20261222. It created the seven zune_music_* Downloads tables and enabled RLS on them.
 
-## Backend rollout — approval required
-The migration at `supabase/migrations/20261222110000_zune_next_downloads_foundation.sql` is prepared but **not applied**. Review it and approve the production change before applying it to the ZUNE Supabase project.
+The pgTAP test at supabase/tests/zune_next_downloads_schema.test.sql has not been run against a local Supabase test database. GitHub Actions currently validates JavaScript syntax and required files; it does not execute database tests.
 
-The migration creates only music-specific tables, RLS policies, indexes and internal quota/device guards. It does not alter Marketplace orders, seller allocations, driver payouts, Smart Chat data, existing Auth users, or existing Storage buckets.
+## Downloads policy currently configured
+- Monthly limits: Free 20; Individual 500; Student 500; Family 500 per member.
+- Free quota uses calendar-month boundaries; paid quotas use trusted billing-period dates.
+- Maximum five active authorized devices per account.
+- Offline license records default to 30 days.
+- The database foundation stores license-token hashes only; it is not a cryptographic DRM implementation.
 
-Trusted billing integration must populate `zune_music_download_entitlements` with the user's active paid plan and exact billing-period boundaries. Family members receive their own entitlement row and quota. Admin role checks use the existing `public.profiles.role = 'admin'` model.
+## Secure audio and DRM boundary
+The Downloads foundation does not provide a licensed music catalogue, private music bucket, secure audio delivery, streaming authorization, cryptographic DRM, background transcoding, or offline license issuance/renewal services. These are separate upcoming modules.
 
-## Current implementation boundary
-This first slice is the account Downloads Manager. It does not yet fetch a licensed audio catalog, stream music, encrypt audio assets, issue cryptographic offline license tokens, run background download workers, or deliver Push/Smart Chat notifications. Those require the music catalog/storage pipeline and server-side license/notification services. No fake playback or sample catalog is presented as real data.
+See:
+- docs/SECURE_AUDIO_ARCHITECTURE.md
+- docs/SECURE_AUDIO_RELEASE_CHECKLIST.md
+
+## Data isolation
+Music subscriptions, artist royalties and music transactions must remain separate from Marketplace orders, seller allocations and driver payouts. Smart Chat may deliver opted-in notices, but playback and offline authorization must not depend on Smart Chat. Listening history must never be exposed in notifications.
 
 ## Hosting
-The repository is configured as a static site candidate. GitHub Pages deployment settings and live domain routing must be checked separately after code review.
+GitHub Pages is the static hosting target. A successful Actions run is not by itself proof that the live site is serving the expected release; verify the deployed URL separately.
