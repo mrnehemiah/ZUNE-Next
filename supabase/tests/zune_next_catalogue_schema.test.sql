@@ -1,6 +1,6 @@
 begin;
 
-select plan(17);
+select plan(18);
 
 select has_table('public','zune_music_contributors','music contributor applications table exists');
 select has_table('public','zune_music_releases','music releases table exists');
@@ -8,6 +8,7 @@ select has_table('public','zune_music_tracks','music tracks table exists');
 select has_table('public','zune_music_track_assets','private audio asset manifest table exists');
 select has_table('public','zune_music_release_rights','release rights table exists');
 select has_view('public','zune_music_public_contributors','safe public contributor view exists');
+select is((select string_agg(enumlabel,',' order by enumsortorder) from pg_type t join pg_enum e on e.enumtypid=t.oid where t.typname='user_role'),'buyer,vendor,admin,driver','shared ZUNE user role enum remains unchanged');
 
 select ok((select relrowsecurity from pg_class where oid='public.zune_music_contributors'::regclass),'RLS enabled on contributors');
 select ok((select relrowsecurity from pg_class where oid='public.zune_music_releases'::regclass),'RLS enabled on releases');
