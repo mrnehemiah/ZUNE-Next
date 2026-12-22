@@ -23,10 +23,17 @@ jobs:
         run: |
           node --check assets/app.js
           node --check assets/home.js
+          node --check assets/studio.js
+          node --check assets/admin-music.js
       - name: Verify required module files
         run: |
           test -s index.html
           test -s downloads.html
+          test -s studio.html
+          test -s admin-music.html
+          test -s assets/studio.css
+          test -s assets/studio.js
+          test -s assets/admin-music.js
           test -s assets/home.css
           test -s assets/home.js
           test -s assets/app.css
