@@ -29,3 +29,7 @@ The existing Marketplace, Reels, splash, and Smart Chat buckets and policies are
 - Signed URLs are delivery credentials, not full DRM.
 - No raw audio object path or master file should be exposed to public clients.
 - Audio processing and license issuance/renewal remain separate server-side services.
+
+
+## Admin rights and review audit
+The follow-up governance migration adds Admin review notes to release, track and rights records and writes database-triggered events to `zune_music_review_events`. Authenticated users receive no direct insert, update or delete privileges on this event table; its RLS read policy is Admin-only. The Admin Music Control page can register rights-holder name, territory, effective window and an internal agreement reference, then activate or revoke the rights record after external evidence verification. The reference field is not a file upload and does not prove ownership by itself. This migration is repository-only until separately approved and applied after the catalogue migration.

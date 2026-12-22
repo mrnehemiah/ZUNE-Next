@@ -1,0 +1,5 @@
+/* Rights register and audit log */
+#rights-form{margin:4px 0 18px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+#rights-list,#audit-list{margin-top:16px}
+#audit-list .review-item{padding:11px 14px}
+@media(max-width:640px){#rights-form .full{grid-column:auto}}

@@ -43,4 +43,7 @@ jobs:
           test -s supabase/tests/zune_next_downloads_schema.test.sql
           test -s supabase/migrations/20261222123000_zune_next_catalogue_foundation.sql
           test -s supabase/tests/zune_next_catalogue_schema.test.sql
+          test -s supabase/migrations/20261222133000_zune_next_music_governance.sql
+          test -s supabase/tests/zune_next_music_governance.test.sql
+          test -s assets/admin-governance.css
           test -s docs/MUSIC_CATALOGUE_MODEL.md
