@@ -311,7 +311,8 @@ using (exists(select 1 from public.profiles p where p.id = (select auth.uid()) a
 
 grant select, insert, update, delete on public.zune_music_download_policies to authenticated;
 grant select, insert, update, delete on public.zune_music_download_devices to authenticated;
-grant select, insert on public.zune_music_downloads to authenticated;\ngrant update (status, removed_at) on public.zune_music_downloads to authenticated;
+grant select, insert on public.zune_music_downloads to authenticated;
+grant update (status, removed_at) on public.zune_music_downloads to authenticated;
 grant select, insert, update, delete on public.zune_music_download_entitlements to authenticated;
 grant select, insert, update, delete on public.zune_music_offline_licenses to authenticated;
 grant select, insert, update on public.zune_music_download_notification_preferences to authenticated;
