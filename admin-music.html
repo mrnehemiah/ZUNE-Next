@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10131c">
+  <title>ZUNE Next — Music Admin Review</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/studio.css">
+  <script src="config.js"></script><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0"></script><script defer src="assets/admin-music.js"></script>
+</head>
+<body>
+  <header class="studio-top"><a class="brand" href="./"><span class="brand-mark">Z</span><span>ZUNE <b>NEXT</b></span></a><span class="top-tag">MUSIC ADMIN CONTROL</span><a href="studio.html" class="admin-link">Contributor Studio ↗</a></header>
+  <main class="studio-wrap admin-wrap">
+    <section class="studio-hero admin-hero"><p class="eyebrow">ADMIN ONLY · MUSIC GOVERNANCE</p><h1>Review. Protect.<br><em>Publish with confidence.</em></h1><p>Review Artist and Record Label applications, release submissions and track metadata. Admin retains final approval and publishing authority.</p></section>
+    <section class="panel" id="admin-auth-panel"><div class="panel-head"><div><h2>Admin sign in</h2><p>Use your existing ZUNE Admin account.</p></div></div><form id="admin-signin" class="form-grid"><label>Email<input id="admin-email" type="email" autocomplete="username" required></label><label>Password<input id="admin-password" type="password" autocomplete="current-password" required></label><button class="gold-button" type="submit">Sign in</button></form><p class="form-message" id="admin-auth-message" role="status"></p></section>
+    <section id="admin-workspace" hidden>
+      <section class="admin-summary"><article><span>Pending contributors</span><b id="pending-contributors">—</b></article><article><span>Releases for review</span><b id="pending-releases">—</b></article><article><span>Tracks for review</span><b id="pending-tracks">—</b></article></section>
+      <section class="panel"><div class="panel-head"><div><p class="eyebrow">ACCESS REQUESTS</p><h2>Artist & Label applications</h2><p>Only Admin can approve or reject contributor access.</p></div><button class="soft-button" id="refresh-admin">Refresh</button></div><div id="contributor-queue" class="review-list"><p class="muted">Loading applications…</p></div></section>
+      <section class="panel"><div class="panel-head"><div><p class="eyebrow">CATALOGUE GOVERNANCE</p><h2>Release submissions</h2><p>Review metadata and licensing evidence before publication.</p></div></div><div id="release-queue" class="review-list"><p class="muted">Loading releases…</p></div></section>
+      <section class="panel"><div class="panel-head"><div><p class="eyebrow">TRACK METADATA</p><h2>Track submissions</h2><p>Tracks remain unpublished until the release is approved and rights checks are satisfied.</p></div></div><div id="track-queue" class="review-list"><p class="muted">Loading tracks…</p></div></section>
+      <section class="upload-notice"><span>🛡</span><div><b>Audio ingestion is intentionally locked</b><p>This review page does not upload or publish audio files. Secure ingestion, malware scanning, transcoding, rights verification and private object delivery must be implemented and tested before enabling uploads.</p></div></section>
+      <button class="soft-button" id="admin-signout">Sign out</button>
+    </section>
+    <div class="site-status" id="admin-status" role="status" aria-live="polite">Admin access is verified server-side through the existing ZUNE profile role.</div>
+  </main>
+</body></html>
