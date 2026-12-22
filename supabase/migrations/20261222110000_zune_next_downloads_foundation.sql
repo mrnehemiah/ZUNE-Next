@@ -167,6 +167,9 @@ begin
   if auth.uid() is not null and auth.uid() <> new.user_id then
     raise exception 'Cannot create a download for another account' using errcode = '42501';
   end if;
+  -- Never trust client-supplied timestamps or status for quota accounting.
+  new.created_at := pg_catalog.now();
+  new.status := 'queued';
 
   select e.plan_code, e.billing_period_start, e.billing_period_end
     into v_plan, v_start, v_end
@@ -209,6 +212,35 @@ drop trigger if exists zune_music_monthly_quota_guard on public.zune_music_downl
 create trigger zune_music_monthly_quota_guard
 before insert on public.zune_music_downloads
 for each row execute function public.zune_music_guard_monthly_quota();
+
+create or replace function public.zune_music_guard_download_update()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $
+begin
+  if auth.uid() is not null then
+    if new.user_id <> old.user_id or new.created_at <> old.created_at then
+      raise exception 'Download ownership and creation time are immutable' using errcode = '42501';
+    end if;
+    if not (
+      (old.status = 'queued' and new.status in ('paused','cancelled')) or
+      (old.status = 'paused' and new.status in ('queued','cancelled')) or
+      (old.status = 'failed' and new.status = 'queued') or
+      (old.status = 'completed' and new.status = 'removed')
+    ) then
+      raise exception 'Invalid download status transition' using errcode = '42501';
+    end if;
+  end if;
+  return new;
+end;
+$;
+revoke all on function public.zune_music_guard_download_update() from public, anon, authenticated;
+drop trigger if exists zune_music_download_update_guard on public.zune_music_downloads;
+create trigger zune_music_download_update_guard
+before update on public.zune_music_downloads
+for each row execute function public.zune_music_guard_download_update();
 
 revoke all on table public.zune_music_download_policies from anon, authenticated;
 revoke all on table public.zune_music_download_entitlements from anon, authenticated;
@@ -279,7 +311,7 @@ using (exists(select 1 from public.profiles p where p.id = (select auth.uid()) a
 
 grant select, insert, update, delete on public.zune_music_download_policies to authenticated;
 grant select, insert, update, delete on public.zune_music_download_devices to authenticated;
-grant select, insert, update, delete on public.zune_music_downloads to authenticated;
+grant select, insert on public.zune_music_downloads to authenticated;\ngrant update (status, removed_at) on public.zune_music_downloads to authenticated;
 grant select, insert, update, delete on public.zune_music_download_entitlements to authenticated;
 grant select, insert, update, delete on public.zune_music_offline_licenses to authenticated;
 grant select, insert, update on public.zune_music_download_notification_preferences to authenticated;
