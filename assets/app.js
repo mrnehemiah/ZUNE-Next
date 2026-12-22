@@ -21,7 +21,9 @@
     $("review-storage").addEventListener("click", showStorageSuggestions);
     $("download-filter").addEventListener("click", cycleFilter);
     $("retry-failed").addEventListener("click", () => updateByStatus("failed","queued"));
-    $("clear-completed").addEventListener("click", clearCompleted);\n    $("authorize-device").addEventListener("click", authorizeThisDevice);\n    $("save-preferences").addEventListener("click", savePreferences);
+    $("clear-completed").addEventListener("click", clearCompleted);
+    $("authorize-device").addEventListener("click", authorizeThisDevice);
+    $("save-preferences").addEventListener("click", savePreferences);
     if (!supabaseReady()) {
       setConnection(false,"Setup required");
       notice("Add the ZUNE Supabase publishable key in config.js, then reload. No secret key is needed in the browser.",true);
