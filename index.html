@@ -1,112 +1,79 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f6f8fb">
-  <meta name="description" content="ZUNE Next Downloads and Offline Music Manager">
-  <title>ZUNE Next — Downloads</title>
+  <meta name="theme-color" content="#10131c">
+  <meta name="description" content="Discover music, artists, albums and playlists on ZUNE Next.">
+  <title>ZUNE Next — Music for every moment</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/app.css">
+  <link rel="stylesheet" href="assets/home.css">
   <script src="config.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0"></script>
-  <script defer src="assets/app.js"></script>
+  <script defer src="assets/home.js"></script>
 </head>
 <body>
-  <div class="app-shell">
-    <aside class="sidebar">
+  <div class="home-shell">
+    <header class="topbar">
       <a class="brand" href="./" aria-label="ZUNE Next home"><span class="brand-mark">Z</span><span>ZUNE <b>NEXT</b></span></a>
-      <div class="side-label">YOUR MUSIC</div>
-      <a class="nav-link" href="#downloads" aria-current="page"><span>⇩</span> Downloads</a>
-      <a class="nav-link" href="#queue"><span>≋</span> Download queue</a>
-      <a class="nav-link" href="#offline"><span>◉</span> Offline licenses</a>
-      <a class="nav-link" href="#devices"><span>▣</span> Devices</a>
-      <a class="nav-link" href="#storage"><span>▤</span> Storage manager</a>
-      <div class="sidebar-bottom">
-        <div class="connection"><i id="connection-dot"></i><span id="connection-label">Checking connection…</span></div>
-        <button class="text-button" id="signout-button" hidden>Sign out</button>
-        <small>Downloads & Offline System</small>
+      <label class="search-box"><span aria-hidden="true">⌕</span><input id="music-search" type="search" placeholder="Search songs, artists, albums..." autocomplete="off" aria-label="Search music"></label>
+      <div class="top-actions">
+        <button class="icon-btn" id="theme-toggle" aria-label="Switch theme" title="Switch theme">◐</button>
+        <button class="icon-btn" id="notifications-button" aria-label="Notifications" title="Notifications">♧</button>
+        <button class="profile-btn" id="profile-button" aria-label="Account">N</button>
       </div>
-    </aside>
+    </header>
 
-    <main class="main">
-      <header class="topbar">
-        <div><div class="eyebrow">ZUNE NEXT / MUSIC</div><h1>Downloads</h1></div>
-        <div class="top-actions"><span class="user-pill" id="user-label">Not signed in</span><button class="icon-button" id="refresh-button" aria-label="Refresh data" title="Refresh">↻</button></div>
-      </header>
-
-      <section class="welcome-row">
-        <div><h2>Your music, ready offline.</h2><p>Manage downloads, devices, offline access and storage from one place.</p></div>
-        <div class="plan-chip"><span class="pulse"></span><span id="plan-label">Plan: checking…</span></div>
+    <main class="home-main">
+      <section class="greeting-row">
+        <div><p class="eyebrow">YOUR SOUNDTRACK STARTS HERE</p><h1 id="greeting">Good day.</h1><p class="subheading">Discover the music that moves you.</p></div>
+        <a class="premium-pill" href="#premium"><span>✦</span> Explore Premium</a>
       </section>
 
-      <section class="stats-grid" aria-label="Download overview">
-        <article class="stat-card"><div class="stat-icon violet">⇩</div><span>Monthly downloads</span><strong id="quota-value">—</strong><small id="quota-caption">Quota usage</small><div class="progress"><i id="quota-progress"></i></div></article>
-        <article class="stat-card"><div class="stat-icon blue">▣</div><span>Authorized devices</span><strong id="device-value">— / 5</strong><small>Maximum 5 per account</small></article>
-        <article class="stat-card"><div class="stat-icon green">◉</div><span>Offline licenses</span><strong id="license-value">—</strong><small>30-day license duration</small></article>
-        <article class="stat-card"><div class="stat-icon amber">♫</div><span>Saved downloads</span><strong id="download-value">—</strong><small id="download-caption">Across this account</small></article>
+      <section class="hero-feature" aria-labelledby="hero-title">
+        <div class="hero-glow"></div><div class="hero-art" aria-hidden="true"><span class="art-orbit orbit-one"></span><span class="art-orbit orbit-two"></span><span class="art-note">♫</span><span class="art-disc"></span></div>
+        <div class="hero-copy"><span class="feature-label"><i></i> THE ZUNE NEXT EXPERIENCE</span><h2 id="hero-title">Every moment<br>has its own <em>sound.</em></h2><p>Find your next favourite. Explore fresh sounds, timeless albums and playlists made for the way you feel.</p><a class="gold-button" href="#discover">Explore music <span>↗</span></a></div>
+        <div class="hero-index">01 <span>/</span> 04</div>
       </section>
 
-      <section class="content-grid">
-        <article class="panel wide" id="downloads">
-          <div class="panel-head"><div><h3>My downloads</h3><p>Your saved music and current download status.</p></div><button class="soft-button" id="download-filter">All downloads⌄</button></div>
-          <div class="table-wrap"><table><thead><tr><th>TRACK</th><th>QUALITY</th><th>STATUS</th><th>ADDED</th><th></th></tr></thead><tbody id="downloads-body"><tr><td colspan="5" class="empty">Connect your account to load downloads.</td></tr></tbody></table></div>
-        </article>
-        <article class="panel" id="queue">
-          <div class="panel-head"><div><h3>Download queue</h3><p>Live queue controls.</p></div><span class="count-pill" id="queue-count">0</span></div>
-          <div id="queue-list" class="stack-list"><div class="empty">No queued downloads.</div></div>
-          <div class="queue-tools"><button class="soft-button" id="retry-failed">Retry failed</button><button class="soft-button" id="clear-completed">Clear completed</button></div>
-        </article>
-      </section>
-
-      <section class="content-grid lower-grid">
-        <article class="panel" id="devices">
-          <div class="panel-head"><div><h3>Authorized devices</h3><p>Manage offline access on up to five devices.</p></div><div class="top-actions"><span class="count-pill" id="device-count">0/5</span><button class="soft-button" id="authorize-device">Authorize this device</button></div></div>
-          <div id="devices-list" class="stack-list"><div class="empty">Sign in to see your devices.</div></div>
-        </article>
-        <article class="panel" id="offline">
-          <div class="panel-head"><div><h3>Offline licenses</h3><p>Renewal window: 30 days.</p></div><span class="count-pill">30 days</span></div>
-          <div id="licenses-list" class="stack-list"><div class="empty">Sign in to see offline licenses.</div></div>
-        </article>
-      </section>
-
-      <section class="panel storage-panel" id="storage">
-        <div class="panel-head"><div><h3>Smart storage manager</h3><p>Review saved music and clean up space when you choose.</p></div><span class="storage-badge">You control deletion</span></div>
-        <div class="storage-content"><div class="storage-meter"><div class="storage-ring"><span id="storage-count">—</span><small>downloads</small></div></div><div class="storage-copy"><strong>Keep your offline library organized</strong><p>ZUNE Next can identify old downloads and suggest items to remove. Automatic cleanup never deletes music without your approval.</p><button class="soft-button" id="review-storage">Review storage suggestions</button></div></div>
-      </section>
-
-      <section class="panel storage-panel" id="preferences">
-        <div class="panel-head"><div><h3>Download preferences</h3><p>Choose how downloads use your data and device storage.</p></div><span class="storage-badge">Saved to your account</span></div>
-        <div class="preference-grid">
-          <label>Network preference<select id="network-preference"><option value="wifi_only">Wi-Fi only</option><option value="wifi_and_mobile">Wi-Fi + Mobile Data</option></select></label>
-          <label>Default download quality<select id="quality-preference"><option value="adaptive">Adaptive quality</option><option value="aac_128">Standard AAC 128 kbps</option><option value="aac_256">High Quality AAC 256 kbps</option><option value="flac_lossless">Lossless FLAC</option><option value="hi_res">Hi-Res (source permitting)</option></select></label>
-          <label class="toggle-row"><span><b>Smart Downloads</b><small>Automatically manage eligible downloads within your quota.</small></span><input id="smart-downloads" type="checkbox" checked></label>
-          <label class="toggle-row"><span><b>Push notifications</b><small>Receive download and license alerts.</small></span><input id="push-notifications" type="checkbox" checked></label>
-          <label class="toggle-row"><span><b>Smart Chat alerts</b><small>Optional updates through Smart Chat.</small></span><input id="smart-chat-notifications" type="checkbox"></label>
+      <section class="quick-picks" id="discover">
+        <div class="section-heading"><div><p class="eyebrow">PICK UP WHERE YOU LEFT OFF</p><h2>Quick picks</h2></div><a href="#made-for-you" class="see-all">Explore all <span>→</span></a></div>
+        <div class="quick-grid">
+          <a class="quick-card quick-purple" href="#made-for-you"><span class="quick-symbol">♫</span><span><b>Daily Mix</b><small>Your daily soundtrack</small></span><span class="quick-arrow">↗</span></a>
+          <a class="quick-card quick-gold" href="#genres"><span class="quick-symbol">✳</span><span><b>Afrobeats</b><small>Feel the rhythm</small></span><span class="quick-arrow">↗</span></a>
+          <a class="quick-card quick-blue" href="#genres"><span class="quick-symbol">☾</span><span><b>Chill moods</b><small>Slow things down</small></span><span class="quick-arrow">↗</span></a>
+          <a class="quick-card quick-green" href="#charts"><span class="quick-symbol">↗</span><span><b>Top charts</b><small>What's moving now</small></span><span class="quick-arrow">↗</span></a>
         </div>
-        <button class="soft-button" id="save-preferences">Save preferences</button>
       </section>
 
-      <section class="notice" id="notice" role="status" aria-live="polite">Connect to your ZUNE account to manage your music downloads.</section>
-      <footer>© <span id="year"></span> ZUNE Next <span>•</span> Music downloads are subject to subscription and copyright licenses.</footer>
-    </main>
-  </div>
+      <section class="music-section" id="recently-played">
+        <div class="section-heading"><div><p class="eyebrow">BACK TO THE GOOD PART</p><h2>Recently played</h2></div><a href="downloads.html" class="see-all">Your library <span>→</span></a></div>
+        <div class="empty-music-row"><div class="empty-art">♫</div><div><b>Your listening journey starts here</b><p>Play music on ZUNE Next and your recent tracks will show up here.</p></div></div>
+      </section>
 
-  <dialog id="auth-dialog">
-    <form id="auth-form" class="auth-card" method="dialog">
-      <button type="button" class="dialog-close" id="close-auth" aria-label="Close">×</button>
-      <div class="brand-mark large">Z</div><div class="eyebrow">ZUNE NEXT ACCOUNT</div>
-      <h2>Sign in to continue</h2><p>Use your existing ZUNE account. Music registration is not handled here.</p>
-      <label for="email">Email address</label><input id="email" type="email" autocomplete="email" required placeholder="you@example.com">
-      <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required placeholder="Your password">
-      <button class="primary-button" id="login-button" type="submit">Sign in</button>
-      <p class="form-error" id="auth-error"></p>
-    </form>
-  </dialog>
-  <dialog id="storage-dialog">
-    <div class="modal-card"><button class="dialog-close" id="close-storage" aria-label="Close">×</button><div class="eyebrow">STORAGE REVIEW</div><h2>Storage suggestions</h2><p>Review older downloads and remove only the items you select. Deleting a local download does not delete the music from your ZUNE library.</p><div id="suggestions-list" class="stack-list"></div><button class="primary-button" id="close-storage-action">Done</button></div>
-  </dialog>
+      <section class="music-section" id="made-for-you">
+        <div class="section-heading"><div><p class="eyebrow">A LITTLE MORE YOU</p><h2>Made for you</h2></div><a href="#discover" class="see-all">Discover <span>→</span></a></div>
+        <div class="empty-feature-grid"><article class="editorial-card editorial-violet"><span>PERSONAL MIXES</span><b>Your taste.<br>Your kind of music.</b><small>Personal recommendations will appear here.</small></article><article class="editorial-card editorial-amber"><span>DAILY DISCOVERY</span><b>Something new<br>every day.</b><small>Fresh picks are on the way.</small></article><article class="editorial-card editorial-blue"><span>MOOD SELECTOR</span><b>Find the sound<br>of this moment.</b><small>Explore music by mood and moment.</small></article></div>
+      </section>
+
+      <section class="music-section" id="new-releases"><div class="section-heading"><div><p class="eyebrow">JUST DROPPED</p><h2>New releases</h2></div><span class="coming-label">CATALOGUE CONNECTING</span></div><div class="catalog-empty"><span>✧</span><b>New sounds are on the way</b><p>Approved releases will appear here when the ZUNE Next music catalogue is connected.</p></div></section>
+      <section class="music-section" id="trending"><div class="section-heading"><div><p class="eyebrow">THE WORLD IS LISTENING</p><h2>Trending now</h2></div><span class="coming-label">COMING SOON</span></div><div class="catalog-empty compact"><span>↗</span><b>Discover what's trending</b><p>Live music trends will appear here.</p></div></section>
+      <section class="music-section" id="charts"><div class="section-heading"><div><p class="eyebrow">LEADING THE LIST</p><h2>Top charts</h2></div><span class="coming-label">COMING SOON</span></div><div class="chart-chips"><span>Global</span><span>Tanzania</span><span>East Africa</span><span>Afrobeats</span><span>New & rising</span></div></section>
+      <section class="music-section" id="artists"><div class="section-heading"><div><p class="eyebrow">MEET THE VOICES</p><h2>Popular artists</h2></div><span class="coming-label">COMING SOON</span></div><div class="catalog-empty compact"><span>◎</span><b>Artists you'll love</b><p>Approved artist profiles will be featured here.</p></div></section>
+      <section class="music-section" id="albums"><div class="section-heading"><div><p class="eyebrow">FULL-LENGTH STORIES</p><h2>Albums & playlists</h2></div><span class="coming-label">COMING SOON</span></div><div class="catalog-empty compact"><span>▤</span><b>Albums and playlists</b><p>Explore curated collections once the catalogue is live.</p></div></section>
+      <section class="music-section" id="genres"><div class="section-heading"><div><p class="eyebrow">FOLLOW YOUR FEELING</p><h2>Genres & moods</h2></div></div><div class="genre-grid"><a href="#new-releases">Afrobeats <span>↗</span></a><a href="#new-releases">Bongo Flava <span>↗</span></a><a href="#new-releases">Amapiano <span>↗</span></a><a href="#new-releases">Gospel <span>↗</span></a><a href="#new-releases">R&B <span>↗</span></a><a href="#new-releases">Hip-Hop <span>↗</span></a></div></section>
+      <section class="music-section split-sections"><article id="podcasts"><p class="eyebrow">LISTEN & LEARN</p><h2>Podcasts</h2><p>Stories, conversations and ideas worth listening to.</p><span class="coming-label">COMING SOON</span></article><article id="radio"><p class="eyebrow">ALWAYS IN THE MOMENT</p><h2>Live & Radio</h2><p>Discover stations, live sessions and curated audio.</p><span class="coming-label">COMING SOON</span></article></section>
+      <section class="premium-banner" id="premium"><div><p class="eyebrow">LISTEN WITHOUT LIMITS</p><h2>Make every note<br>count with <em>Premium.</em></h2><p>Ad-free listening, offline downloads and more ways to enjoy your music.</p></div><a class="gold-button" href="#premium">Explore Premium <span>→</span></a></section>
+      <div class="home-status" id="home-status" role="status" aria-live="polite">ZUNE Next music catalogue is being prepared.</div>
+      <footer class="home-footer"><a class="brand footer-brand" href="./"><span class="brand-mark">Z</span><span>ZUNE <b>NEXT</b></span></a><span>© <span id="year"></span> ZUNE Next. Music for every moment.</span><a href="downloads.html">Downloads & Offline ↗</a></footer>
+    </main>
+
+    <div class="mini-player" id="mini-player"><div class="mini-player-info"><div class="mini-cover">♫</div><div><b>No track playing</b><small>Choose music to start listening</small></div></div><div class="player-controls"><button disabled aria-label="Previous track">◁</button><button class="play-main" disabled aria-label="Play">▶</button><button disabled aria-label="Next track">▷</button></div><div class="player-extra"><span>♫</span><span class="player-line"></span><span>☷</span></div></div>
+
+    <nav class="bottom-nav" aria-label="Main navigation"><a class="active" href="./"><span>⌂</span><small>Home</small></a><a href="#discover"><span>⌕</span><small>Explore</small></a><a href="#radio"><span>◉</span><small>Radio</small></a><a href="downloads.html"><span>▤</span><small>Library</small></a><a href="#premium"><span>✦</span><small>Premium</small></a></nav>
+  </div>
+  <dialog id="account-dialog"><div class="account-card"><button class="close-dialog" id="close-account" aria-label="Close">×</button><span class="brand-mark large">Z</span><p class="eyebrow">ZUNE NEXT ACCOUNT</p><h2 id="account-title">Your ZUNE account</h2><p id="account-copy">Sign in with your existing ZUNE account to continue.</p><label for="account-email">Email address</label><input id="account-email" type="email" autocomplete="email" placeholder="you@example.com"><label for="account-password">Password</label><input id="account-password" type="password" autocomplete="current-password" placeholder="Your password"><button class="gold-button account-submit" id="account-submit">Sign in</button><button class="account-signout" id="account-signout" hidden>Sign out</button><p class="account-error" id="account-error" role="alert"></p></div></dialog>
 </body>
 </html>
