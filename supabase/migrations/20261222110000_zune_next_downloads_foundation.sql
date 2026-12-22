@@ -151,6 +151,27 @@ before insert or update of revoked_at on public.zune_music_download_devices
 for each row when (new.revoked_at is null)
 execute function public.zune_music_guard_device_limit();
 
+create or replace function public.zune_music_revoke_device_licenses()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $zune$
+begin
+  if new.revoked_at is not null and old.revoked_at is null then
+    update public.zune_music_offline_licenses
+      set status = 'revoked'
+      where device_id = new.id and user_id = new.user_id and status = 'active';
+  end if;
+  return new;
+end;
+$zune$;
+revoke all on function public.zune_music_revoke_device_licenses() from public, anon, authenticated;
+drop trigger if exists zune_music_revoke_device_licenses_trigger on public.zune_music_download_devices;
+create trigger zune_music_revoke_device_licenses_trigger
+after update of revoked_at on public.zune_music_download_devices
+for each row execute function public.zune_music_revoke_device_licenses();
+
 create or replace function public.zune_music_guard_monthly_quota()
 returns trigger
 language plpgsql
@@ -171,6 +192,12 @@ begin
   if tg_op = 'INSERT' then
     new.created_at := pg_catalog.now();
     new.status := 'queued';
+    if new.device_id is not null and not exists (
+      select 1 from public.zune_music_download_devices d
+      where d.id = new.device_id and d.user_id = new.user_id and d.revoked_at is null
+    ) then
+      raise exception 'Download device is not authorized for this account' using errcode = '42501';
+    end if;
   elsif not (old.status = 'failed' and new.status = 'queued') then
     return new;
   end if;
