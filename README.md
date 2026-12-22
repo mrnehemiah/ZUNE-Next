@@ -45,3 +45,7 @@ Music subscriptions, artist royalties and music transactions must remain separat
 
 ## Hosting
 GitHub Pages is the static hosting target. A successful Actions run is not by itself proof that the live site is serving the expected release; verify the deployed URL separately.
+
+
+## Music rights and governance module (repository draft)
+The follow-up migration `supabase/migrations/20261222133000_zune_next_music_governance.sql` adds Admin review notes, database-triggered append-only governance events, and Admin-only audit-log reads. The Admin Music Control page includes a release rights register for territory and license windows. This migration depends on the catalogue foundation migration and is not applied to production. It does not enable audio uploads, create Storage access policies, or publish tracks. The pgTAP governance test is committed but has not yet been run against a disposable local Supabase database.
