@@ -218,7 +218,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $zune$
 begin
   if auth.uid() is not null then
     if new.user_id <> old.user_id or new.created_at <> old.created_at then
@@ -235,7 +235,7 @@ begin
   end if;
   return new;
 end;
-$;
+$zune$;
 revoke all on function public.zune_music_guard_download_update() from public, anon, authenticated;
 drop trigger if exists zune_music_download_update_guard on public.zune_music_downloads;
 create trigger zune_music_download_update_guard
